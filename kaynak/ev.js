@@ -404,7 +404,7 @@ export function esyaEv(liste, az) {
   }
   const geo = {}, alan = {}; for (const [p, l] of Object.entries(P)) { geo[p] = mergeGeometries(l); alan[p] = yuzey(geo[p]); l.forEach(g => g.dispose()); } return { geo, alan, adet };
 }
-function yaprakGeo(X, Y, Zz, R, n, s, ez = 1) {
+export function yaprakGeo(X, Y, Zz, R, n, s, ez = 1) {
     const p = [], nr = [], u = []; const v = new THREE.Vector3(), a = new THREE.Vector3(), b = new THREE.Vector3(), q = new THREE.Vector3();
     for (let i = 0; i < n; i++) {
       v.set(rnd() * 2 - 1, rnd() * 2 - 1, rnd() * 2 - 1).normalize(); const rr = R * (.55 + .5 * Math.cbrt(rnd())); q.set(X + v.x * rr, Y + v.y * rr * ez, Zz + v.z * rr);

@@ -50,7 +50,7 @@ vec4 surf(vec2 p, out float h, out float r){
   if(mode==0){ float n=pn(p,260.,2); h=(n-.5)*.00016; c=c1*(.985+.03*pn(p,2.,3)); r=ro+(n-.5)*.05; }
   else if(mode==1||mode==26){ float n=mode==1? pn(p,170.,4) : pn(p*vec2(1.,1.),90.,3); float m=pn(p,28.,3);
     float g= mode==1? smoothstep(.35,.8,n) : smoothstep(.46,.56,pn(p*vec2(1.)+vec2(0.,(m-.5)*.02),70.,2)*.55+pn(p,38.,2)*.45);
-    h=g*(mode==1?.0013:.0019); c=mix(c1*.9,c1*1.02,g)*(.97+.06*pn(p,1.,4)); r=ro; }
+    h=g*(mode==1?.0013:.0019); c=mix(c1*.955,c1*1.02,g)*(.97+.06*pn(p,1.,4)); r=ro; }
   else if(mode==2||mode==3||mode==4||mode==5||mode==20){
     if(mode!=20){ tile(p,id,q,e); gr=true; }
     float s=hs(id+5.); vec2 l=q+(id+1.)*7.3;
