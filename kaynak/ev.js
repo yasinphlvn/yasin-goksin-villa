@@ -5,6 +5,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
 import { alanKur, aynaRect, iceri, KN } from './alan.js';
+import { yapiKur } from './yapi.js';
 
 export const O = { W: 5, D: 5.2, U: 6.4, F1: 3.05, KOT: -.35, E: 5.55, EG: .36, SX: 9.2, SZ0: -15, SZ1: 19, EX: -7.575, EZ: -.85 }; // EX, EZ: mutfak eki dış yüzü (bahçe duvarı harpuştasına 1,5 m) ve başlangıcı
 const { W, D, U, F1, KOT, E, EG, EX, EZ } = O;
@@ -379,8 +380,9 @@ for (const z of [-4.94, -4.24]) kutu('tirmanma', -2.59, -2.45, 0, 2.2, z - .018,
     for (let i = 0; i < 16; i++) { yaprakTop('cali', 0, KOT + .45, 9.1 + i * .5 * (sec.havuz ? .28 : 1), .42, 330, .045, 1.05); } N('cali', 16);
   }
   /* ================= KULLANICI ALANLARI ================= */
-  alanda = true; for (const a of AL) { ayna = !!a.ayna; alanKur(a, { kutu, sil, kure, ekle, uvle, yaprak: yaprakTop, N, L, rnd, THREE, az: sec.az }); } ayna = false; alanda = false;
-  const cimsiz = disR.filter(a => !['bos', 'agac'].includes(a.tur)).flatMap(a => aynaRect(a).map(r => a.tur === 'havuz' ? [r[0] - .45, r[1] + .45, r[2] - .45, r[3] + .45] : r));
+  alanda = true; for (const a of AL) { ayna = !!a.ayna; alanKur(a, { duvar, kutu, sil, kure, ekle, uvle, yaprak: yaprakTop, N, L, rnd, THREE, az: sec.az }); }
+  { const YP = sec.yapilar || [], A = sec.yapiAyna ? YP.filter(e => (e.x1 ?? e.x0) * e.x0 >= 0) : []; for (const [l, m] of [[A, true], [YP.filter(e => !A.includes(e)), false]]) { ayna = m; yapiKur(l, { ekle, uvle, N, L, THREE, kutu }); } } ayna = false; alanda = false;
+  const cimsiz = disR.filter(a => !['bos', 'agac', 'cati'].includes(a.tur)).flatMap(a => aynaRect(a).map(r => a.tur === 'havuz' ? [r[0] - .45, r[1] + .45, r[2] - .45, r[3] + .45] : r));
   if (sec.cimBicak) { // çim bıçakları
     const n = sec.az ? 26000 : 120000, p = new Float32Array(n * 9), nr = new Float32Array(n * 9), uv = new Float32Array(n * 6); let k = 0;
     const dolu = (x, z) => { const a = Math.abs(x); if (ust(x, z, cimsiz)) return 1; if (a < 5.12 && z > -6.55 && z < 8.75) return 1; if (a > 5.62 && a < 7.12 && z < -2.3) return 1; if (z > -2.45 && z < 6.92) return 1; if (a < 5.8 && a > .5 && z < -9.05) return 1; if (a > S.SX - .16) return 1; if (sec.havuz && a < 4.15 && z > 10.85 && z < 15.75) return 1; return 0; };
