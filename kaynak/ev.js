@@ -213,7 +213,7 @@ export function evKur(sec) {
     kaydir(.74, 0, () => { // oturma grubu ada mutfağa yer açmak için içeri alındı
     yuv('kanepe', -4.66, -3.72, .1, .34, 1.95, 4.55, .04); yuv('kanepe', -4.68, -4.44, .12, .8, 1.95, 4.55, .07); yuv('kanepe', -4.66, -3.72, .12, .6, 1.72, 1.95, .06); yuv('kanepe', -4.66, -3.72, .12, .6, 4.55, 4.78, .06);
     for (let i = 0; i < 3; i++) { const z = 1.965 + i * .862; yuv('kanepe', -4.44, -3.68, .33, .49, z, z + .852, .055); yuv('kanepe', -4.47, -4.24, .47, .86, z + .02, z + .832, .08); } for (const z of [1.85, 4.65]) for (const x of [-4.58, -3.8]) sil('kol', [x, 0, z], [x, .11, z], .018); N('kanepe');
-    for (const [z, a, r] of [[2.2, .25, .42], [2.52, .1, .38], [4.28, -.2, .44]]) kutu('kirlent', -4.24, -4.1, .5, .5 + r, z - r / 2, z + r / 2, { r: .065, seg: 4, rot: [0, 0, .28], kay: 1 }), N('kirlent');
+    for (const [z, a, r] of [[2.2, .25, .42], [2.52, .1, .38], [4.28, -.2, .44]]) yastik('kirlent', -4.16, .49 + r / 2, z, .17, r * 1.08, r * 1.08, .3), N('kirlent');
     kutu('hali', -3.95, -1.35, 0, .014, 1.85, 4.65, { r: .006 });
     kutu('sehpa', -3.1, -2.3, .3, .345, 2.7, 3.9, { r: .012, kay: 1 }); for (const [x, z] of [[-3.02, 2.78], [-2.38, 2.78], [-3.02, 3.82], [-2.38, 3.82]]) sil('kol', [x, .014, z], [x, .3, z], .012); kutu('sehpa', -3.0, -2.4, .12, .14, 2.8, 3.8); N('sehpa');
     kutu('kirlent', -2.88, -2.62, .345, .37, 3.0, 3.36, { r: .004 }); sil('saksi', [-2.62, .345, 3.6], [-2.62, .52, 3.6], .05, { r2: .035, seg: 24 });
@@ -259,7 +259,7 @@ export function evKur(sec) {
     const yatak = (x0, z0, en, boy, yon) => { // başlık x0 tarafında, yon: +1 → x artar
       const X = (a, b) => yon > 0 ? [x0 + a, x0 + b] : [x0 - b, x0 - a]; const k = (part, a, b, y0, y1, z0_, z1_, o) => kutu(part, ...X(a, b), F1 + y0, F1 + y1, z0_, z1_, o);
       k('yatak', 0, .1, .05, 1.15, z0 - .06, z0 + en + .06, { r: .04, seg: 4 }); k('yatak', .08, boy + .1, .08, .32, z0, z0 + en, { r: .03, seg: 3 }); k('nevresim', .1, boy + .07, .32, .5, z0 + .02, z0 + en - .02, { r: .06, seg: 4 }); k('nevresim', .62, boy + .12, .42, .56, z0 - .05, z0 + en + .05, { r: .055, seg: 4 }); k('kirlent', boy - .5, boy + .13, .43, .57, z0 - .06, z0 + en + .06, { r: .055, seg: 4 });
-      const n = en > 1.3 ? 2 : 1, w = en / n; for (let i = 0; i < n; i++) k('nevresim', .14, .56, .5, .64, z0 + i * w + .05, z0 + (i + 1) * w - .05, { r: .065, seg: 4 }); N('yatak'); };
+      const n = en > 1.3 ? 2 : 1, w = en / n; for (let i = 0; i < n; i++) { const [q0, q1] = X(.12, .58); yastik('nevresim', (q0 + q1) / 2, F1 + .59, z0 + (i + .5) * w, .2, q1 - q0, w - .06, yon * .16, 'y'); } N('yatak'); };
     yatak(-.13, -5.35, 1.6, 2.0, -1); for (const z of [-5.85, -3.68]) { kutu('gardrop', -.55, -.13, F1 + .12, F1 + .5, z, z + .42, { r: .005, kay: 1 }); kutu('kulp', -.565, -.55, F1 + .3, F1 + .31, z + .14, z + .28); sil('sarkit', [-.34, F1 + .5, z + .21], [-.34, F1 + .72, z + .21], .05, { r2: .012, seg: 20 }); { const g = new THREE.CylinderGeometry(.075, .11, .16, 32, 1, true); g.translate(-.34, F1 + .82, z + .21); ekle('_isik2', g); } N('gardrop'); }
     kutu('hali', -2.75, -.6, F1, F1 + .012, -5.7, -3.4, { r: .005 });
     kutu('gardrop', -3.05, -2.45, F1, F1 + 2.2, -4.75, -2.75 - .0, { dam: 'y' }); for (let i = 0; i < 4; i++) { kutu('gardrop', -2.45, -2.43, F1 + .03, F1 + 2.18, -4.75 + i * .5 + .002, -4.75 + (i + 1) * .5 - .002, { r: .0015, dam: 'y', kay: 1 }); kutu('kulp', -2.428, -2.416, F1 + .95, F1 + 1.25, -4.75 + i * .5 + (i % 2 ? .04 : .45), -4.75 + i * .5 + (i % 2 ? .05 : .46), { r: .003 }); N('kulp'); } N('gardrop');
@@ -270,6 +270,7 @@ export function evKur(sec) {
     kutu('banyoDuvar', bx, bx + .16, F1, F1 + 1.12, -1.33, -.55); { const g = new RoundedBoxGeometry(.52, .32, .36, 6, .12); g.translate(bx + .42, F1 + .25, -.94); ekle('vitrifiye', g); const h = new RoundedBoxGeometry(.46, .035, .37, 4, .016); h.translate(bx + .42, F1 + .428, -.94); ekle('vitrifiye', h); } kutu('batarya', bx + .16, bx + .168, F1 + .86, F1 + 1.02, -1.06, -.82, { r: .003 });
     kutu('banyoZemin', bx, -3.15, F1, F1 + .02, .72, 1.35); kutu('dusCam', bx + .55, -3.17, F1 + .02, F1 + 2.02, .715, .723); for (const y of [.25, 1.8]) kutu('kol', -3.2, -3.15, F1 + y, F1 + y + .05, .7, .74); sil('batarya', [bx + .4, F1 + 2.12, 1.34], [bx + .4, F1 + 2.12, 1.05], .011); sil('batarya', [bx + .4, F1 + 2.12, 1.05], [bx + .4, F1 + 2.1, 1.05], .115, { seg: 40 }); sil('batarya', [bx + .4, F1 + .98, 1.33], [bx + .4, F1 + 2.12, 1.33], .01); kutu('batarya', bx + .28, bx + .52, F1 + 1, F1 + 1.045, 1.28, 1.34, { r: .012 }); N('batarya');
   }
+  if (sec.esya && sec.dekor) dekor();
   // tavan spotları
   for (const [x, z] of [[-3.9, .7], [-3.9, -.6], [-2.6, -.8], [-3.9, -3.6], [-1.6, -3.6], [-3.9, 5.05], [-2.4, 5.05], [-.9, 5.05], ]) { const y = z > 4 ? 2.5 : F1 - .3; sil('_isik', [x, y - .004, z], [x, y, z], .038, { seg: 24 }); sil('priz', [x, y - .003, z], [x, y + .001, z], .05, { seg: 24 }); }
 
@@ -333,6 +334,38 @@ for (const z of [-4.94, -4.24]) kutu('tirmanma', -2.59, -2.45, 0, 2.2, z - .018,
       const araba = (part, x, y, z, k, yon) => { const q = (a0, b0, c0, d0, e, f, p) => kutu(p, x + Math.min(a0 * yon, b0 * yon) * k, x + Math.max(a0 * yon, b0 * yon) * k, y + c0 * k, y + d0 * k, z + e * k, z + f * k, { r: .008 * k, seg: 3 }); q(-.1, .1, .025, .065, -.045, .045, part); q(-.06, .045, .06, .1, -.038, .038, 'erkekDolap'); for (const u of [-.06, .06]) for (const v of [-.045, .045]) sil('kulp', [x + u * k, y + .025 * k, z + (v - .008) * k], [x + u * k, y + .025 * k, z + (v + .008) * k], .025 * k, { seg: 18 }); };
       araba('oyuncakB', -3.5, .014, -4.55, 1.2, 1); araba('oyuncakA', -3.2, .014, -4.85, 1.2, -1); araba('erkekTekstil', -2.65, .76, -3.5, 1, 1); for (const [x, y, z, p] of [[-3.55, .014, -4.95, 'oyuncakA'], [-3.48, .014, -4.95, 'oyuncakB'], [-3.515, .074, -4.95, 'erkekTekstil']]) kutu(p, x - .03, x + .03, y, y + .06, z - .03, z + .03, { r: .005 }); kure('oyuncakB', -3.75, .11, -4.0, .11, [1, 1, 1], 28); N('oyuncakB', 2);
       sark(-3.45, 2.0, -4.6, F1 - .3, .17); perde(-4.7, -4.33, .66, 2.52, Y + .1); perde(-3.07, -2.7, .66, 2.52, Y + .1); sil('kol', [-4.72, 2.54, Y + .1], [-2.6, 2.54, Y + .1], .012); }
+  }
+  // dolgun yastık: kenarı dikişli, ortası şişkin. w kalınlık, h yükseklik, d en
+  function yastik(part, x, y, z, w, h, d, rot = 0, eks = 'x') {
+    const m = 14, p = [], ix = []; for (const s of [1, -1]) { const b = p.length / 3; for (let i = 0; i <= m; i++) for (let j = 0; j <= m; j++) { const a = i / m * 2 - 1, c = j / m * 2 - 1, t = Math.pow(Math.max(0, (1 - a * a) * (1 - c * c)), .4), A = a * (1 - .07 * (1 - c * c)), C = c * (1 - .07 * (1 - a * a)); p.push(s * (t * w / 2 + .003), A * h / 2, C * d / 2); } for (let i = 0; i < m; i++) for (let j = 0; j < m; j++) { const q = b + i * (m + 1) + j, u = [q, q + m + 1, q + 1, q + 1, q + m + 1, q + m + 2]; if (s < 0) u.reverse(); ix.push(...u); } }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setIndex(ix); if (eks === 'y') g.rotateZ(Math.PI / 2); g.rotateZ(rot); g.computeVertexNormals(); g.translate(x, y, z); ekle(part, uvle(g, 0, 1));
+  }
+  // iri yapraklı salon bitkisi
+  function saksiBitki(x, y, z, h, n, tur = 0) {
+    const r = h * .13; if (!tur) { sil('hasir', [x, y, z], [x, y + r * 1.7, z], r * .82, { r2: r, seg: 28 }); sil('_toprak', [x, y + r * 1.7, z], [x, y + r * 1.72, z], r * .92, { seg: 20 }); N('hasir'); }
+    const y0 = tur ? y : y + r * 1.7, H = h - (tur ? 0 : r * 1.7), P1 = []; for (let i = 0; i < n; i++) { const a = i * 2.4 + rnd() * .5, k = tur ? 1 : .35 + .65 * (i + 1) / n, yk = y0 + H * k * (.72 + rnd() * .1), eg = (tur ? .16 : .1) * H * (1.3 - k * .6), bx = x + Math.cos(a) * eg, bz = z + Math.sin(a) * eg; sil('govde', [x + Math.cos(a) * r * (tur ? .05 : .2), y0, z + Math.sin(a) * r * (tur ? .05 : .2)], [bx, yk, bz], .0035 + (tur ? 0 : .004), { r2: .003, seg: 5 }); P1.push([bx, yk, bz, a, tur ? .11 : .24 + rnd() * .1]); if (!tur) for (let t = 1; t < 3; t++) { const v = t / 3 + .1, q = a + (t % 2 ? 1.9 : -1.9); P1.push([x + (bx - x) * v, y0 + (yk - y0) * v, z + (bz - z) * v, q, .18 + rnd() * .08]); } }
+    for (const [bx, by, bz, a, L] of P1) { const g = new THREE.PlaneGeometry(1, 1, 4, 7), p = g.attributes.position, en = L * (tur ? .3 : .46), dk = (tur ? .9 : .35) + rnd() * .5, ca = Math.cos(a), sa = Math.sin(a); for (let i = 0; i < p.count; i++) { const v = p.getY(i) + .5, u = p.getX(i) * 2, w = en / 2 * Math.pow(Math.sin(Math.PI * Math.min(1, v * .93 + .05)), .75), ile = L * v * Math.cos(dk * (1 - v * .9)), yuk = L * (Math.sin(dk) * v - v * v * .62) + Math.abs(u) * w * .32; p.setXYZ(i, bx + ca * ile - sa * u * w, by + yuk, bz + sa * ile + ca * u * w); } g.computeVertexNormals(); ekle('bitki', uvle(g)); } N('bitki');
+  }
+  function vazo(x, y, z, h, r, pr = [.62, .95, 1, .8, .5, .42, .5]) { const g = new THREE.LatheGeometry([[0, 0], ...pr.map((k, i) => [k * r, h * i / (pr.length - 1)]), ...pr.map((k, i) => [Math.max(0, k * r - Math.min(.008, r * .12)), Math.max(Math.min(.006, h * .4), h * i / (pr.length - 1))]).reverse(), [0, Math.min(.006, h * .4)]].map(q => new THREE.Vector2(...q)), 36); g.translate(x, y, z); ekle('seramik', uvle(g)); N('seramik'); }
+  function kitaplar(x, y, z, l, eks = 'x') { let k = y; l.forEach(([w, d, h, part, s = 0]) => { const W2 = (eks === 'x' ? w : d) / 2, D2 = (eks === 'x' ? d : w) / 2; kutu(part, x - W2 + s, x + W2 + s, k, k + h, z - D2, z + D2, { r: .003 }); kutu('nevresim', x - W2 + s + .004, x + W2 + s + .003, k + .004, k + h - .004, z - D2 + .004, z + D2 + .0008, {}); k += h; }); N('kitap', l.length); return k; }
+  function dekor() {
+    // salon
+    { const y = kitaplar(-.33, .56, 4.36, [[.3, .22, .032, 'kitap'], [.27, .2, .026, 'kirlent', .01], [.23, .17, .022, 'kitap', -.01]], 'z'); vazo(-.33, y, 4.36, .1, .055, [.9, 1, 1, .95, .85]); }
+    vazo(-.33, .56, 2.24, .27, .085); saksiBitki(-.33, .8, 2.24, .42, 7, 1); saksiBitki(-.42, 0, 1.62, 1.45, 7);
+    kitaplar(-1.86, .345, 3.64, [[.31, .24, .03, 'kitap'], [.26, .2, .026, 'ortu', .01]], 'z'); vazo(-2.1, .345, 2.92, .06, .13, [.3, .55, .8, .95, 1]);
+    // kanepe koluna atılmış şal
+    for (const [a, b, c, d, e, f] of [[-3.72, -3.3, .6, .612, 1.715, 1.955], [-3.72, -3.3, .27, .606, 1.708, 1.72], [-3.7, -3.32, .5, .606, 1.948, 1.96], [-3.69, -3.3, .492, .504, 1.95, 2.3]]) kutu('ortu', a, b, c, d, e, f, { r: .005, kay: 1 }); for (let i = 0; i < 15; i++) sil('ortu', [-3.705 + i * .028, .27, 1.714], [-3.705 + i * .028, .225, 1.712], .0032, { seg: 4 }); N('ortu');
+    // mutfak
+    { const X = EX + .25; for (const [i, h] of [[0, .3], [1, .24]]) kutu('sehpa', X + .03 + i * .026, X + .05 + i * .026, .9, .9 + h, 1.5 + i * .1, 1.72 + i * .08, { r: .008 }); vazo(X + .16, .9, 1.4, .15, .055, [.95, 1, 1, 1]); for (const [i, a] of [[0, .2], [1, 1.9], [2, 3.9]]) sil('sehpa', [X + .16, .92, 1.4], [X + .16 + Math.cos(a) * .05, 1.2 + i * .02, 1.4 + Math.sin(a) * .05], .006, { seg: 6 });
+      vazo(-5.4, .9, 3.0, .2, .07); saksiBitki(-5.4, 1.08, 3.0, .32, 6, 1);
+      for (const [a, b] of [[.2, -.3], [.2, .3]]) { const x = X + .84 + a, z = 4.08 + b; kutu('ortu', x - .15, x + .15, .75, .753, z - .2, z + .2, { r: .001 }); vazo(x, .753, z, .014, .125, [.6, .8, 1]); vazo(x, .765, z, .045, .07, [.4, .75, 1]); } }
+    // yatak odası: başlık üstünde iki çerçeve, komodinde kitap
+    for (const z of [-4.95, -4.15]) { kutu('sehpa', -.125, -.1, F1 + 1.42, F1 + 2.02, z - .24, z + .24, { r: .003 }); kutu('nevresim', -.1275, -.124, F1 + 1.44, F1 + 2.0, z - .22, z + .22); kutu('tablo', -.129, -.127, F1 + 1.53, F1 + 1.91, z - .14, z + .14); N('tablo'); }
+    kitaplar(-.42, F1 + .5, -3.38, [[.2, .15, .024, 'kitap'], [.18, .13, .02, 'ortu']], 'z'); saksiBitki(-2.12, F1, -5.66, 1.05, 5);
+    // yatağa atılmış şal, banyo havluları
+    { const bx = -W + .25; for (let i = 0; i < 3; i++) kutu(i === 1 ? 'nevresim' : 'ortu', bx + .1, bx + .36, F1 + .825 + i * .05, F1 + .873 + i * .05, .4, .58, { r: .02, seg: 3, kay: 1 }); N('ortu'); vazo(bx + .12, F1 + .825, -.2, .15, .032, [1, 1, 1, .95, .4, .3]); }
+    // galeri plakası
+    saksiBitki(-4.35, F1, 4.95, 1.0, 5);
   }
   function yaprakTop(part, X, Y, Zz, R, n, s, ez = 1) { ekle(part, yaprakGeo(X, Y, Zz, R, n, s, ez)); }
 
