@@ -1,0 +1,6 @@
+{
+  "name": "yasin-goksin-villa",
+  "private": true,
+  "scripts": { "build": "python3 yap.py" },
+  "devDependencies": { "esbuild": "0.28.2", "three": "0.166.1", "three-mesh-bvh": "0.7.8", "three-gpu-pathtracer": "0.0.23" }
+}
