@@ -6,6 +6,8 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 
 import { alanKur, aynaRect, iceri, KN } from './alan.js';
 import { yapiKur } from './yapi.js';
+import { duzenle, bukum, aynala } from './duzen.js';
+import { esyaKur, epid, roller } from './esya.js';
 
 export const O = { W: 5, D: 5.2, U: 6.4, F1: 3.05, KOT: -.35, E: 5.55, EG: .36, SX: 9.2, SZ0: -15, SZ1: 19, EX: -7.575, EZ: -.85 }; // EX, EZ: mutfak eki dış yüzü (bahçe duvarı harpuştasına 1,5 m) ve başlangıcı
 const { W, D, U, F1, KOT, E, EG, EX, EZ } = O;
@@ -15,7 +17,7 @@ let tohum = 7; const rnd = () => (tohum = (tohum * 16807) % 2147483647) / 214748
 
 export function evKur(sec) {
   tohum = 7;
-  const P = {}, adet = {}, mt = {}; let ayna = false, say = 1, alanda = false;
+  const P = {}, adet = {}, mt = {}; const pen = [], BK0 = bukum(sec.olcu); let ayna = false, say = 1, alanda = false;
   const AL = sec.alanlar || [], bosR = AL.filter(a => a.temizle !== false).flatMap(a => aynaRect(a).map(r => [...r, a.kat || 0])), disR = AL.filter(a => !iceri(a)), ust = (x, z, l, e = 0) => l.some(r => x > r[0] - e && x < r[1] + e && z > r[2] - e && z < r[3] + e);
   const agacYok = bosR.filter(r => !r[4]);
   const ekle = (part, g) => {
@@ -67,7 +69,7 @@ export function evKur(sec) {
   /* ---------- doğrama ---------- */
   // eks 'x' cephe pencereleri. ic: iç yönü (+1/-1). n: kanat sayısı, tip: 'pen' | 'surme'
   const pencere = (x0, x1, y0, y1, z, ic, n, o = {}) => {
-    const f = .065, d = .075, e = .055, ust = o.ust || (() => y1); const Z = z;
+    const f = .065, d = .075, e = .055, ust = o.ust || (() => y1); const Z = z; if (!o.ust && ayna) pen.push({ x0, x1, y0, y1, z, ic });
     duvar('dograma', 'x', Z - d / 2, d, egik(x0, x1, y0, ust), [egik(x0 + f, x1 - f, y0 + f, x => ust(x) - f)]); N('dograma');
     const w = (x1 - x0 - 2 * f) / n; const trans = o.trans;
     for (let i = 0; i < n; i++) {
@@ -332,16 +334,7 @@ for (const z of [-4.94, -4.24]) kutu('tirmanma', -2.59, -2.45, 0, 2.2, z - .018,
       araba('oyuncakB', -3.5, .014, -4.55, 1.2, 1); araba('oyuncakA', -3.2, .014, -4.85, 1.2, -1); araba('erkekTekstil', -2.65, .76, -3.5, 1, 1); for (const [x, y, z, p] of [[-3.55, .014, -4.95, 'oyuncakA'], [-3.48, .014, -4.95, 'oyuncakB'], [-3.515, .074, -4.95, 'erkekTekstil']]) kutu(p, x - .03, x + .03, y, y + .06, z - .03, z + .03, { r: .005 }); kure('oyuncakB', -3.75, .11, -4.0, .11, [1, 1, 1], 28); N('oyuncakB', 2);
       sark(-3.45, 2.0, -4.6, F1 - .3, .17); perde(-4.7, -4.33, .66, 2.52, Y + .1); perde(-3.07, -2.7, .66, 2.52, Y + .1); sil('kol', [-4.72, 2.54, Y + .1], [-2.6, 2.54, Y + .1], .012); }
   }
-  function yaprakTop(part, X, Y, Zz, R, n, s, ez = 1) {
-    const p = [], nr = [], u = []; const v = new THREE.Vector3(), a = new THREE.Vector3(), b = new THREE.Vector3(), q = new THREE.Vector3();
-    for (let i = 0; i < n; i++) {
-      v.set(rnd() * 2 - 1, rnd() * 2 - 1, rnd() * 2 - 1).normalize(); const rr = R * (.55 + .5 * Math.cbrt(rnd())); q.set(X + v.x * rr, Y + v.y * rr * ez, Zz + v.z * rr);
-      a.set(rnd() - .5, rnd() - .5, rnd() - .5).normalize(); b.crossVectors(a, v).normalize(); a.addScaledVector(v, .25).normalize(); const S = s * (.65 + rnd() * .8), T = S * .42, uu = rnd() * 9, vv = rnd() * 9; v.y += .35; v.normalize();
-      const K = [q.clone().addScaledVector(a, -S), q.clone().addScaledVector(b, T).addScaledVector(v, .1 * S), q.clone().addScaledVector(a, S), q.clone().addScaledVector(b, -T).addScaledVector(v, .1 * S)];
-      for (const j of [0, 1, 2, 0, 2, 3]) { p.push(K[j].x, K[j].y, K[j].z); nr.push(v.x, v.y, v.z); u.push(uu + (j & 1) * .03, vv + j * .01); }
-    }
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nr, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(u, 2)); ekle(part, g);
-  }
+  function yaprakTop(part, X, Y, Zz, R, n, s, ez = 1) { ekle(part, yaprakGeo(X, Y, Zz, R, n, s, ez)); }
 
   /* ================= ORTAK (aynalanmaz) ================= */
   ayna = false;
@@ -385,30 +378,39 @@ for (const z of [-4.94, -4.24]) kutu('tirmanma', -2.59, -2.45, 0, 2.2, z - .018,
   const cimsiz = disR.filter(a => !['bos', 'agac', 'cati'].includes(a.tur)).flatMap(a => aynaRect(a).map(r => a.tur === 'havuz' ? [r[0] - .45, r[1] + .45, r[2] - .45, r[3] + .45] : r));
   if (sec.cimBicak) { // çim bıçakları
     const n = sec.az ? 26000 : 120000, p = new Float32Array(n * 9), nr = new Float32Array(n * 9), uv = new Float32Array(n * 6); let k = 0;
-    const dolu = (x, z) => { const a = Math.abs(x); if (ust(x, z, cimsiz)) return 1; if (a < 5.12 && z > -6.55 && z < 8.75) return 1; if (a > 5.62 && a < 7.12 && z < -2.3) return 1; if (z > -2.45 && z < 6.92) return 1; if (a < 5.8 && a > .5 && z < -9.05) return 1; if (a > S.SX - .16) return 1; if (sec.havuz && a < 4.15 && z > 10.85 && z < 15.75) return 1; return 0; };
-    for (let t = 0; t < n * 2 && k < n; t++) { const x = (rnd() * 2 - 1) * S.SX, z = S.SZ0 + .2 + rnd() * (S.SZ1 - S.SZ0 - .4); if (dolu(x, z)) continue; const h = .035 + rnd() * .05, a = rnd() * 6.283, w = .0045 + rnd() * .004, lx = (rnd() - .5) * h, lz = (rnd() - .5) * h, i = k * 9; p.set([x - Math.cos(a) * w, KOT, z - Math.sin(a) * w, x + Math.cos(a) * w, KOT, z + Math.sin(a) * w, x + lx, KOT + h, z + lz], i); for (let j = 0; j < 3; j++) { nr[i + j * 3] = lx * 4; nr[i + j * 3 + 1] = 1; nr[i + j * 3 + 2] = lz * 4; } const u = rnd() * 3, v = rnd() * 3; uv.set([u, v, u, v, u, v], k * 6); k++; }
+    const dolu = (x, z) => { const a = Math.abs(x); if (a < 5.12 && z > -6.55 && z < 8.75) return 1; if (a > 5.62 && a < 7.12 && z < -2.3) return 1; if (z > -2.45 && z < 6.92) return 1; if (a < 5.8 && a > .5 && z < -9.05) return 1; if (a > S.SX - .16) return 1; if (sec.havuz && a < 4.15 && z > 10.85 && z < 15.75) return 1; return 0; };
+    for (let t = 0; t < n * 2 && k < n; t++) { const x = (rnd() * 2 - 1) * S.SX, z = S.SZ0 + .2 + rnd() * (S.SZ1 - S.SZ0 - .4); if (BK0.var ? dolu(BK0.ix(x, BK0.iz(z)), BK0.iz(z)) : dolu(x, z)) continue; if (cimsiz.length && ust(x, z, cimsiz)) continue; const h = .035 + rnd() * .05, a = rnd() * 6.283, w = .0045 + rnd() * .004, lx = (rnd() - .5) * h, lz = (rnd() - .5) * h, i = k * 9; p.set([x - Math.cos(a) * w, KOT, z - Math.sin(a) * w, x + Math.cos(a) * w, KOT, z + Math.sin(a) * w, x + lx, KOT + h, z + lz], i); for (let j = 0; j < 3; j++) { nr[i + j * 3] = lx * 4; nr[i + j * 3 + 1] = 1; nr[i + j * 3 + 2] = lz * 4; } const u = rnd() * 3, v = rnd() * 3; uv.set([u, v, u, v, u, v], k * 6); k++; }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p.slice(0, k * 9), 3)); g.setAttribute('normal', new THREE.BufferAttribute(nr.slice(0, k * 9), 3)); g.setAttribute('uv', new THREE.BufferAttribute(uv.slice(0, k * 6), 2)); ekle('_cimen', g);
   }
 
   /* ================= birleştir + aynala ================= */
-  const son = {}, alan = {}, atla = bosR.length ? bosalt(P, bosR, adet) : new Set();
-  for (const [part, l] of Object.entries(P)) {
-    const tum = []; for (const g of l) { if (!atla.has(g.uuid + '+')) tum.push(g); if (g.userData.birim && !atla.has(g.uuid + '-')) { const m = g.clone(); for (const k of ['position', 'normal']) { const a = m.attributes[k].array; for (let i = 0; i < a.length; i += 3) a[i] *= -1; } for (const [k, s] of [['position', 3], ['normal', 3], ['uv', 2]]) { const a = m.attributes[k].array; for (let i = 0; i < a.length; i += 3 * s) for (let j = 0; j < s; j++) { const t = a[i + s + j]; a[i + s + j] = a[i + 2 * s + j]; a[i + 2 * s + j] = t; } } tum.push(m); } }
-    if (!tum.length) continue; const g = son[part] = mergeGeometries(tum); tum.forEach(t => t.dispose());
-    const p = g.attributes.position.array; let us = 0, to = 0; for (let i = 0; i < p.length; i += 9) { const ax = p[i + 3] - p[i], ay = p[i + 4] - p[i + 1], az = p[i + 5] - p[i + 2], bx = p[i + 6] - p[i], by = p[i + 7] - p[i + 1], bz = p[i + 8] - p[i + 2]; const nx = ay * bz - az * by, ny = az * bx - ax * bz, nz = ax * by - ay * bx, A = Math.hypot(nx, ny, nz) / 2; to += A; if (ny / 2 > A * .7) us += A; }
-    alan[part] = { ust: us, yuz: to / 2, alan: to };
+  const son = {}, alan = {}, yer = {}, { cik, par: parKay, W: BK } = duzenle(P, { adet, bosR, ed: sec.duzen, ks: sec.kesim, ol: sec.olcu, F1 });
+  for (const [part, l] of Object.entries(cik)) {
+    const g = son[part] = mergeGeometries(l.map(o => o.g)); const bas = new Uint32Array(l.length), key = []; let v = 0; l.forEach((o, i) => { bas[i] = v; key.push(o.key); v += o.g.attributes.position.count; o.g.dispose(); }); yer[part] = { bas, key }; alan[part] = yuzey(g);
   }
-  return { geo: son, alan, adet, mt };
+  const pencereler = pen.flatMap(p => [1, -1].map(s => ({ ...p, x0: s > 0 ? p.x0 : -p.x1, x1: s > 0 ? p.x1 : -p.x0, z: BK.z(p.z) })));
+  return { geo: son, alan, adet, mt, yer, par: parKay, pen: pencereler, W: BK };
 }
+export function yuzey(g) { const p = g.attributes.position.array; let us = 0, to = 0; for (let i = 0; i < p.length; i += 9) { const ax = p[i + 3] - p[i], ay = p[i + 4] - p[i + 1], az = p[i + 5] - p[i + 2], bx = p[i + 6] - p[i], by = p[i + 7] - p[i + 1], bz = p[i + 8] - p[i + 2]; const nx = ay * bz - az * by, ny = az * bx - ax * bz, nz = ax * by - ay * bx, A = Math.hypot(nx, ny, nz) / 2; to += A; if (ny / 2 > A * .7) us += A; } return { ust: us, yuz: to / 2, alan: to }; }
+export const parcaBul = (yer, v) => { if (!yer) return null; let a = 0, b = yer.bas.length - 1; while (a < b) { const m = (a + b + 1) >> 1; yer.bas[m] <= v ? a = m : b = m - 1; } return yer.key[a]; };
 
-// Alanın içinde kalan eşyayı bütün hâlinde kaldırır: birbirine değen parçalar tek eşya sayılır.
-const ESYA = new Set('bahceMob bahceMinder cali saksi kanepe kirlent sehpa sarkit tablo mutfakDolap tezgah ankastre evye yemekMasa sandalye kizYatak kizTekstil kizDolap erkekYatak erkekTekstil erkekDolap tirmanma oyuncakA oyuncakB yatak nevresim gardrop vitrifiye banyoDolap batarya'.split(' ')), TAKIP = new Set('kulp kol _isik _isik2 _toprak govde civi'.split(' ')), HALI = new Set(['hali', 'kizHali', 'erkekHali']);
-function bosalt(P, R, adet) {
-  const L = [], atla = new Set(), tumu = {}, gid = {}; const yakin = b => R.some(r => b.max.x > r[0] - 4 && b.min.x < r[1] + 4 && b.max.z > r[2] - 4 && b.min.z < r[3] + 4), ic = b => { const x = (b.min.x + b.max.x) / 2, z = (b.min.z + b.max.z) / 2, y = (b.min.y + b.max.y) / 2; return R.some(r => x > r[0] && x < r[1] && z > r[2] && z < r[3] && (r[4] ? y > F1 - .05 : y < F1 - .1)); };
-  for (const [part, l] of Object.entries(P)) { const e = ESYA.has(part), t = TAKIP.has(part), h = HALI.has(part); if (!e && !t && !h) continue; for (const g of l) { if (g.userData.alan) continue; g.computeBoundingBox(); for (const s of g.userData.birim ? ['+', '-'] : ['+']) { const b = g.boundingBox.clone(); if (s === '-') { const m = b.min.x; b.min.x = -b.max.x; b.max.x = -m; } tumu[part] = (tumu[part] || 0) + 1; if (yakin(b)) L.push({ part, b, e, h, ad: g.uuid + s, k: L.length, i: ic(b) }); } } }
-  const kok = i => { while (L[i].k !== i) i = L[i].k = L[L[i].k].k; return i; }, bir = (i, j) => { L[kok(i)].k = kok(j); }, sis = L.map(o => o.b.clone().expandByScalar(.012)), sir = L.map((_, i) => i).filter(i => !L[i].h).sort((i, j) => sis[i].min.x - sis[j].min.x);
-  for (let a = 0; a < sir.length; a++) for (let c = a + 1; c < sir.length && sis[sir[c]].min.x <= sis[sir[a]].max.x; c++) if (sis[sir[a]].intersectsBox(sis[sir[c]])) bir(sir[a], sir[c]);
-  const gr = {}; L.forEach((o, i) => { (gr[o.h ? 'h' + i : kok(i)] ||= []).push(o); });
-  for (const l of Object.values(gr)) if (l.some(o => (o.e || o.h) && o.i) && l.filter(o => o.i).length >= l.length * .15) for (const o of l) { atla.add(o.ad); gid[o.part] = (gid[o.part] || 0) + 1; }
-  for (const k in gid) if (adet[k]) adet[k] = Math.round(adet[k] * (1 - gid[k] / tumu[k])); return atla;
+/* ---- eşya kütüphanesindeki ürünler: evden ayrı kurulur, ekleyip taşırken ev yeniden örülmez ---- */
+// yerY: ürünün oturduğu kot, tavanY: üstündeki tavan kotu
+export function esyaEv(liste, az) {
+  const P = {}, adet = {}; tohum = 11; const uvle = (g, dam) => { if (g.index) { const h = g.toNonIndexed(); g.dispose(); g = h; } const p = g.attributes.position.array, u = new Float32Array(p.length / 3 * 2); for (let i = 0; i < p.length; i += 9) { const ax = p[i + 3] - p[i], ay = p[i + 4] - p[i + 1], az = p[i + 5] - p[i + 2], bx = p[i + 6] - p[i], by = p[i + 7] - p[i + 1], bz = p[i + 8] - p[i + 2], X = Math.abs(ay * bz - az * by), Y = Math.abs(az * bx - ax * bz), Z = Math.abs(ax * by - ay * bx); let e = Y >= X && Y >= Z ? [0, 2] : X >= Z ? [2, 1] : [0, 1]; if (dam && e[1] === 'xyz'.indexOf(dam)) e = [e[1], e[0]]; for (let k = 0; k < 3; k++) { u[i / 9 * 6 + k * 2] = p[i + k * 3 + e[0]]; u[i / 9 * 6 + k * 2 + 1] = p[i + k * 3 + e[1]]; } } g.setAttribute('uv', new THREE.BufferAttribute(u, 2)); return g; };
+  for (const e of liste) for (const s of e.ayna ? [1, -1] : [1]) {
+    const aci = (e.don || 0) * Math.PI / 180, M = new THREE.Matrix4().makeTranslation(e.x, e.taban + (e.y || 0), e.z).multiply(new THREE.Matrix4().makeRotationY(aci)), ekle = (part, g) => { if (g.index) { const h = g.toNonIndexed(); g.dispose(); g = h; } for (const k of Object.keys(g.attributes)) if (!['position', 'normal', 'uv'].includes(k)) g.deleteAttribute(k); g.clearGroups(); g.applyMatrix4(M); if (s < 0) { const m = aynala(g); g.dispose(); g = m; } g.userData.no = e.id; const p = part[0] === '_' ? part + '#' : part; (P[p] ||= []).push(g); };
+    esyaKur(e, { THREE, uvle, RoundedBoxGeometry, ekle, yaprakTop: (p, x, y, z, r, n, b) => ekle(p, yaprakGeo(x, y, z, r, az ? n * .6 | 0 : n, b)), T: Math.max(.05, e.tavan - e.taban - (e.y || 0)) }); for (const r of roller(e)) adet[epid(e, r)] = (adet[epid(e, r)] || 0) + 1;
+  }
+  const geo = {}, alan = {}; for (const [p, l] of Object.entries(P)) { geo[p] = mergeGeometries(l); alan[p] = yuzey(geo[p]); l.forEach(g => g.dispose()); } return { geo, alan, adet };
+}
+function yaprakGeo(X, Y, Zz, R, n, s, ez = 1) {
+    const p = [], nr = [], u = []; const v = new THREE.Vector3(), a = new THREE.Vector3(), b = new THREE.Vector3(), q = new THREE.Vector3();
+    for (let i = 0; i < n; i++) {
+      v.set(rnd() * 2 - 1, rnd() * 2 - 1, rnd() * 2 - 1).normalize(); const rr = R * (.55 + .5 * Math.cbrt(rnd())); q.set(X + v.x * rr, Y + v.y * rr * ez, Zz + v.z * rr);
+      a.set(rnd() - .5, rnd() - .5, rnd() - .5).normalize(); b.crossVectors(a, v).normalize(); a.addScaledVector(v, .25).normalize(); const S = s * (.65 + rnd() * .8), T = S * .42, uu = rnd() * 9, vv = rnd() * 9; v.y += .35; v.normalize();
+      const K = [q.clone().addScaledVector(a, -S), q.clone().addScaledVector(b, T).addScaledVector(v, .1 * S), q.clone().addScaledVector(a, S), q.clone().addScaledVector(b, -T).addScaledVector(v, .1 * S)];
+      for (const j of [0, 1, 2, 0, 2, 3]) { p.push(K[j].x, K[j].y, K[j].z); nr.push(v.x, v.y, v.z); u.push(uu + (j & 1) * .03, vv + j * .01); }
+    }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nr, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(u, 2)); return g;
 }

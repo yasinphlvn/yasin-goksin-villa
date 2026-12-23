@@ -1,6 +1,6 @@
 # Yasin Gökşin | Villa render stüdyosu
 
-Evi tarayıcıda 3B gezdiren, malzemeleri değiştiren, hazır alan ekleyen ve sıfırdan duvar, kapı, pencere çizdiren uygulama.
+Evi tarayıcıda 3B gezdiren, malzemeleri değiştiren, yazılı komutla veya listeden eşya ekleyen, taşıyan, büyüten ve silen, hazır alan ekleyen ve sıfırdan duvar, kapı, pencere çizdiren uygulama.
 
 Site: https://yasinphlvn.github.io/yasin-goksin-villa/
 

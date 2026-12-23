@@ -35,13 +35,16 @@ export const TUR = {
 };
 export const YON = ['Yol', 'Bahçe', 'Sol', 'Sağ']; // -z, +z, -x, +x
 export const pid = (a, ek) => `A${a.id}.${ek}`;
-const EV = [[-KN.cx, KN.cx, KN.cz0, KN.cz1], [-KN.ex, -KN.cx, KN.ez, KN.cz1], [KN.cx, KN.ex, KN.ez, KN.cz1]];
+const EV = []; let TERAS = [];
+// Oda ölçüleri değişince evin sınırları da değişir (s: salon, y: yol tarafı, m: mutfak; metre)
+export function evOlcu({ s = 0, y = 0, m = 0 } = {}) { Object.assign(KN, { cz0: -6.4 - y, cz1: 5.2 + s, ex: 7.575 + m, s, y }); EV.splice(0, 9, [-KN.cx, KN.cx, KN.cz0, KN.cz1], [-KN.ex, -KN.cx, KN.ez, KN.cz1], [KN.cx, KN.ex, KN.ez, KN.cz1]); TERAS = [-5.05, 5.05, 5.2 + s, 8.7 + s]; }
+evOlcu();
 const kes = (a, r, e = .02) => a.x0 < r[1] - e && a.x1 > r[0] + e && a.z0 < r[3] - e && a.z1 > r[2] + e;
 export const iceri = a => a.kat === 1 || EV.some(r => { const x = (a.x0 + a.x1) / 2, z = (a.z0 + a.z1) / 2; return x > r[0] && x < r[1] && z > r[2] && z < r[3]; });
 // Dışarıdaki alanı arsa içinde tutar, evin dışına iter ve cepheye yakınsa dayar.
 export function duzelt(a) {
   const y = v => Math.round(v * 20) / 20; let [x0, x1, z0, z1] = [Math.min(a.x0, a.x1), Math.max(a.x0, a.x1), Math.min(a.z0, a.z1), Math.max(a.z0, a.z1)].map(y); const b = { ...a };
-  if (a.kat === 1) { x0 = Math.max(x0, -4.75); x1 = Math.min(x1, 4.75); z0 = Math.max(z0, -6.15); z1 = Math.min(z1, 5.0); return Object.assign(b, { x0, x1, z0, z1 }); }
+  if (a.kat === 1) { x0 = Math.max(x0, -4.75); x1 = Math.min(x1, 4.75); z0 = Math.max(z0, KN.cz0 + .25); z1 = Math.min(z1, KN.cz1 - .2); return Object.assign(b, { x0, x1, z0, z1 }); }
   x0 = Math.max(x0, -KN.sx); x1 = Math.min(x1, KN.sx); z0 = Math.max(z0, KN.sz0); z1 = Math.min(z1, KN.sz1); Object.assign(b, { x0, x1, z0, z1 }); if (iceri(b)) return b;
   for (let t = 0; t < 2; t++) for (const r of EV) {
     if (!kes(b, r)) continue; const d = [[b.x1 - r[0], 'x1', r[0]], [r[1] - b.x0, 'x0', r[1]], [b.z1 - r[2], 'z1', r[2]], [r[3] - b.z0, 'z0', r[3]]].sort((p, q) => p[0] - q[0])[0]; b[d[1]] = d[2]; }
@@ -52,22 +55,22 @@ export const aynaRect = a => [[a.x0, a.x1, a.z0, a.z1], ...(a.ayna ? [[-a.x1, -a
 // Hangi kenar tümüyle ev duvarına dayanıyor? [yol, bahçe, sol, sağ]
 export const bitisik = a => { const e = v => v + .03, o = [0, 0, 0, 0]; if (a.x0 >= -KN.ex - .03 && a.x1 <= e(KN.ex) && Math.abs(a.z0 - KN.cz1) < .03) o[0] = 1; if (a.x0 >= -5.03 && a.x1 <= 5.03 && Math.abs(a.z1 - KN.cz0) < .03) o[1] = 1; if (Math.abs(a.z1 - KN.ez) < .03 && (a.x1 <= -4.97 && a.x0 >= -KN.ex - .03 || a.x0 >= 4.97 && a.x1 <= e(KN.ex))) o[1] = 1;
   const yan = (x, s) => Math.abs(Math.abs(x) - KN.ex) < .03 && Math.sign(x) === s && a.z0 >= KN.ez - .03 && a.z1 <= KN.cz1 + .03 || Math.abs(Math.abs(x) - KN.cx) < .03 && Math.sign(x) === s && a.z0 >= KN.cz0 - .03 && a.z1 <= KN.ez + .03; if (yan(a.x0, 1)) o[2] = 1; if (yan(a.x1, -1)) o[3] = 1; return o; };
-const TERAS = [-5.05, 5.05, 5.2, 8.7]; export const terasta = a => a.kat !== 1 && kes(a, TERAS);
+export const terasta = a => a.kat !== 1 && kes(a, TERAS);
 // Kurulamıyorsa nedeni, kurulabiliyorsa uyarılar
 export function denetle(a, tumu, varsHavuz) {
   const T = TUR[a.tur], w = a.x1 - a.x0, d = a.z1 - a.z0, ic = iceri(a), uy = []; if (!T.yer.includes(ic ? 'i' : 'd')) return { hata: ic ? `${T.ad} yalnız bahçeye kurulur.` : `${T.ad} yalnız evin içine kurulur.` };
   const [m, n] = T.en; if (Math.min(w, d) < Math.min(m, n) - .001 || Math.max(w, d) < Math.max(m, n) - .001) return { hata: `${T.ad} için en az ${String(m).replace('.', ',')} × ${String(n).replace('.', ',')} m gerekir.` };
-  if (a.tur === 'havuz') { const pay = { x0: a.x0 - .5, x1: a.x1 + .5, z0: a.z0 - .5, z1: a.z1 + .5 }, en = [...EV, TERAS, [-9.2, 9.2, -2.45, 6.92], [-7.12, -5.62, -15, -2.3], [5.62, 7.12, -15, -2.3], [-5.8, -.5, -15, -9.05], [.5, 5.8, -15, -9.05], ...(varsHavuz ? [[-4.2, 4.2, 10.9, 15.8]] : []), ...tumu.filter(b => b.id !== a.id && b.kat !== 1 && b.tur !== 'bos').flatMap(aynaRect)];
+  if (a.tur === 'havuz') { const pay = { x0: a.x0 - .5, x1: a.x1 + .5, z0: a.z0 - .5, z1: a.z1 + .5 }, en = [...EV, TERAS, [-9.2, 9.2, -2.45, 6.92 + KN.s], [-7.12, -5.62, -15, -2.3], [5.62, 7.12, -15, -2.3], [-5.8, -.5, -15, -9.05], [.5, 5.8, -15, -9.05], ...(varsHavuz ? [[-4.2, 4.2, 10.9, 15.8]] : []), ...tumu.filter(b => b.id !== a.id && b.kat !== 1 && b.tur !== 'bos').flatMap(aynaRect)];
     if (en.some(r => kes(pay, r)) || pay.x0 < -9.1 || pay.x1 > 9.1 || pay.z1 > 18.9 || pay.z0 < -14.9) return { hata: 'Havuz ve 50 cm kenar taşı yola, terasa, çite veya başka bir alana değiyor. Çimde boş bir yer seçin.' }; }
   else if (tumu.some(b => b.id !== a.id && b.tur === 'havuz' && aynaRect(b).some(r => kes({ x0: a.x0 - .5, x1: a.x1 + .5, z0: a.z0 - .5, z1: a.z1 + .5 }, r))) && !ic && a.tur !== 'bos') return { hata: 'Burada bir havuz var. Önce havuzu taşıyın veya silin.' };
-  if (!ic && !['zemin', 'bos', 'cati'].includes(a.tur) && aynaRect(a).some(r => (r[0] < -7.7 || r[1] > 7.7) && r[2] < 5.2 && r[3] > -.85)) uy.push('Bu alan mutfak ile bahçe duvarı arasındaki 1,5 m geçişi daraltıyor.');
+  if (!ic && !['zemin', 'bos', 'cati'].includes(a.tur) && aynaRect(a).some(r => (r[0] < -7.7 || r[1] > 7.7) && r[2] < KN.cz1 && r[3] > -.85)) uy.push('Bu alan mutfak ile bahçe duvarı arasındaki 1,5 m geçişi daraltıyor.');
   if (T.izin) uy.push(ic ? 'Duvar yerini uygulamadan önce mimarınızla doğrulayın.' : 'Uygulamadan önce ruhsat ve statik için mimar ve mühendisinize danışın.'); return { uy };
 }
 export const alanY = a => a.kat === 1 ? KN.f1 : iceri(a) ? 0 : KN.kot;
 
 // K: ev.js'in çizim araçları
 export function alanKur(a, K) {
-  const { duvar, kutu, sil, kure, ekle, uvle, yaprak, N, L, rnd, THREE, az } = K, T = TUR[a.tur], q = e => pid(a, e), { x0, x1, z0, z1 } = a, W = x1 - x0, D = z1 - z0, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, ic = iceri(a), G = alanY(a), ter = !ic && terasta(a), tam = ter && a.x0 > -5.06 && a.x1 < 5.06 && a.z1 < 8.36, bit = ic ? [0, 0, 0, 0] : bitisik(a), h = a.h || T.h?.[2] || 0;
+  const { duvar, kutu, sil, kure, ekle, uvle, yaprak, N, L, rnd, THREE, az } = K, T = TUR[a.tur], q = e => pid(a, e), { x0, x1, z0, z1 } = a, W = x1 - x0, D = z1 - z0, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, ic = iceri(a), G = alanY(a), ter = !ic && terasta(a), tam = ter && a.x0 > -5.06 && a.x1 < 5.06 && a.z1 < 8.36 + KN.s, bit = ic ? [0, 0, 0, 0] : bitisik(a), h = a.h || T.h?.[2] || 0;
   const dikey = (p, x, z, y0, y1, s, o) => kutu(q(p), x - s / 2, x + s / 2, y0, y1, z - s / 2, z + s / 2, { r: .004, ...o });
   // zemin: eve bitişikse iç kotla, terasın üstündeyse deck üstüyle, bahçede çimin 6 cm üstüyle hizalanır
   const zt = ic ? G + .012 : bit.some(Boolean) && a.tur === 'kis' ? 0 : ter ? KN.ty + .022 : G + .06, zeminYap = () => kutu(q('zemin'), x0, x1, ic ? G + .001 : G - .08, zt, z0, z1);

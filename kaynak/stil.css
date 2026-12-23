@@ -59,3 +59,5 @@ input[type=color]{width:52px;height:44px;padding:3px;border:1px solid var(--cizg
 
 .marka{display:flex;align-items:center;gap:10px;font-weight:700;font-size:19px;line-height:1.1;text-align:left}.marka span{white-space:nowrap}.marka small{display:block;font-weight:500;font-size:13px;margin-top:2px}.logo{width:38px;height:38px;flex:none;display:block}#yukle .marka{justify-content:center;margin-bottom:18px}#proje .marka{margin:24px 0 8px}
 .takim{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:12px 0 8px}.takim button{padding:0 6px;font-size:14px}.takim button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#komutF label{margin:0}#komutF textarea{height:76px;margin-top:6px;resize:vertical}#komutS ul{margin:6px 0 10px;padding-left:18px}#komutS li{margin:2px 0}#esya .ayar{grid-template-columns:118px minmax(0,1fr) 62px}
+@media(max-width:420px){.sekme button{padding:0 6px}}

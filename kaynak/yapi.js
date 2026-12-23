@@ -13,7 +13,7 @@ export const ACT = { kapi: { ad: 'Kapı', w: [.6, 3, .9], h: [1.8, 3, 2.1], y: [
 export const yapiAd = (e, l) => { const m = l.filter(o => o.tip === e.tip); return { duvar: 'Duvar', kolon: 'Kolon', korkuluk: 'Korkuluk' }[e.tip] + (m.length > 1 ? ' ' + (m.indexOf(e) + 1) : ''); };
 const orta = e => e.tip === 'kolon' ? { x0: e.x0, x1: e.x0, z0: e.z0, z1: e.z0, kat: e.kat } : { x0: Math.min(e.x0, e.x1), x1: Math.max(e.x0, e.x1), z0: Math.min(e.z0, e.z1), z1: Math.max(e.z0, e.z1), kat: e.kat };
 export const yIc = e => iceri(orta(e));
-export const taban = e => { const o = orta(e), x = (o.x0 + o.x1) / 2, z = (o.z0 + o.z1) / 2; return e.kat === 1 ? KN.f1 : iceri(o) ? 0 : terasta({ x0: x - .05, x1: x + .05, z0: z - .05, z1: z + .05, kat: 0 }) && z < 8.33 ? KN.ty : KN.kot; };
+export const taban = e => { const o = orta(e), x = (o.x0 + o.x1) / 2, z = (o.z0 + o.z1) / 2; return e.kat === 1 ? KN.f1 : iceri(o) ? 0 : terasta({ x0: x - .05, x1: x + .05, z0: z - .05, z1: z + .05, kat: 0 }) && z < 8.33 + KN.s ? KN.ty : KN.kot; };
 export function yapiParca(e) {
   const ic = yIc(e); if (e.tip === 'kolon') return [['kolon', 'Kolon kaplaması', ['discephe', 'icboya', 'tas', 'metal', 'deck'], ic ? 'b-kirikbeyaz' : 'c-grenbeyaz', 'alan']];
   if (e.tip === 'korkuluk') return [['profil', 'Dikme ve küpeşte', ['metal', 'deck', 'mobilya'], 'm-antrasit', 'adet'], ['dolgu', 'Dolgu', e.stil === 'cam' ? ['cam'] : ['metal', 'deck', 'cit'], e.stil === 'cam' ? 'g-standart' : e.stil === 'ahsap' ? 'q-iroko' : 'm-antrasit', 'yuz']];
