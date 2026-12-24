@@ -55,11 +55,11 @@ export class Dagilim {
     this.V = Y; this.bilgi = { nokta: s.l.length, ucgen: this.uc, ref: Object.fromEntries(Object.entries(this.ref).map(([k, v]) => [k, v.value.toArray().map(x => +x.toFixed(3))])) }; this.is = null;
   }
   uygula(m, z) { // z: malzemenin yansıma probu bölgesi; prob noktasında çarpan 1'dir
-    const ref = this.refAl(z); m.onBeforeCompile = s => { Object.assign(s.uniforms, this.u, { giRef: ref });
+    const ref = this.refAl(z), ac = { value: z === 'd' ? 0 : 1 }; m.onBeforeCompile = s => { Object.assign(s.uniforms, this.u, { giRef: ref, giAc: ac }); // dış malzemeler aynı programı paylaşır, etkisi kapalıdır
       s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vGi;').replace('#include <project_vertex>', '#include <project_vertex>\nvGi = (modelMatrix * vec4(transformed, 1.)).xyz;');
-      s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vGi; uniform sampler3D giT; uniform vec3 giMin, giBoy, giRef; uniform float giK;').replace('#include <lights_fragment_maps>', `#include <lights_fragment_maps>
-        if (giK > 0.) { vec3 gw = vGi + inverseTransformDirection(nonPerturbedNormal, viewMatrix) * .24, gq = (vec3(abs(gw.x), gw.yz) - giMin) / giBoy;
-          if (all(greaterThan(gq, vec3(0.))) && all(lessThan(gq, vec3(1.)))) { vec4 gt = texture(giT, gq); if (gt.a > .9) { vec3 gr = gt.rgb / mix(giRef, vec3(1.), clamp(gt.a - 1., 0., 1.)); gr = mix(vec3(dot(gr, vec3(.333))), gr, .35); gr = mix(vec3(1.), clamp(gr, .3, 2.), giK); irradiance *= gr; iblIrradiance *= gr; radiance *= mix(vec3(1.), gr, .55); } } }`); };
+      s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vGi; uniform sampler3D giT; uniform vec3 giMin, giBoy, giRef; uniform float giK, giAc;').replace('#include <lights_fragment_maps>', `#include <lights_fragment_maps>
+        if (giK * giAc > 0.) { vec3 gw = vGi + inverseTransformDirection(nonPerturbedNormal, viewMatrix) * .24, gq = (vec3(abs(gw.x), gw.yz) - giMin) / giBoy;
+          if (all(greaterThan(gq, vec3(0.))) && all(lessThan(gq, vec3(1.)))) { vec4 gt = textureLod(giT, gq, 0.); if (gt.a > .9) { vec3 gr = gt.rgb / mix(giRef, vec3(1.), clamp(gt.a - 1., 0., 1.)); gr = mix(vec3(dot(gr, vec3(.333))), gr, .35); gr = mix(vec3(1.), clamp(gr, .3, 2.), giK); irradiance *= gr; iblIrradiance *= gr; radiance *= mix(vec3(1.), gr, .55); } } }`); };
     m.customProgramCacheKey = () => 'gi1';
   }
 }
